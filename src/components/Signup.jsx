@@ -3,7 +3,6 @@ import { AuthContext } from "../contexts/AuthProvider";
 import { useNavigate } from "react-router-dom";
 import { GoogleAuthProvider, signInWithPopup, updateProfile } from "firebase/auth";
 import { auth } from "../firebase/firebase.config";
-import "./Auth.css";
 
 const Signup = () => {
   const { createUser } = useContext(AuthContext);

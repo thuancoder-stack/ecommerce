@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useContext } from "react";
 import { CartContext } from "../contexts/CartContext";
 import { AuthContext } from "../contexts/AuthProvider";
-import "./AIChat.css";
 
 const API_BASE = import.meta.env.VITE_AI_API_BASE || "http://localhost:5050";
 

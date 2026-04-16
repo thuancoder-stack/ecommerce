@@ -12,6 +12,8 @@ dist
 dist-ssr
 *.local
 public/src
+public/vendor
+.npm-cache
 
 # Editor directories and files
 .vscode/*

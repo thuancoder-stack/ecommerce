@@ -3,8 +3,6 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../contexts/AuthProvider";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { db } from "../firebase/firebase.config";
-import "./OrderDetail.css";
-import "../pages/Orders.css";
 
 const OrderDetailPage = () => {
   const { id } = useParams();

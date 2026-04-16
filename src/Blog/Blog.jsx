@@ -2,7 +2,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import blogList from "../utils/blogdata";
-import "../utils/blog.css";
 const Blog = () => {
   return (
     <div>

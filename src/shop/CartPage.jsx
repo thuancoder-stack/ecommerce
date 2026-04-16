@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from "react";
 import PageHeader from "../components/PageHeader";
 import { Link } from "react-router-dom";
 import delImgUrl from "../assets/images/shop/del.png";
-import "../assets/css/custom.css";
 import CheckOutPage from "./CheckOutPage";
 import { CartContext } from "../contexts/CartContext";
 import { AuthContext } from "../contexts/AuthProvider";

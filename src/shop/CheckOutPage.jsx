@@ -1,6 +1,5 @@
 import React, { useState, useContext } from 'react';
 import { Modal, Button } from 'react-bootstrap';
-import '../components/modal.css';
 import { useNavigate } from 'react-router-dom';
 
 // FIREBASE

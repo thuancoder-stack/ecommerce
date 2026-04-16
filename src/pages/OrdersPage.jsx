@@ -3,7 +3,6 @@ import { AuthContext } from "../contexts/AuthProvider";
 import { collection, query, where, getDocs, orderBy } from "firebase/firestore";
 import { db } from "../firebase/firebase.config";
 import { Link } from "react-router-dom";
-import "./Orders.css";
 
 /* ================= HELPER ================= */
 const formatPrice = (price) =>
