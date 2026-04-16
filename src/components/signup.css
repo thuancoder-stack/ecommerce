@@ -1,0 +1,144 @@
+/* Background gradient neon */
+.signup-wrapper {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #1f1c2c, #928dab);
+}
+
+/* Glassmorphism card */
+.signup-card {
+  width: 420px;
+  padding: 40px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  color: white;
+  text-align: center;
+  animation: fadeIn 0.7s ease;
+}
+
+.signup-card h2 {
+  margin-bottom: 25px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* Input floating label */
+.input-box {
+  position: relative;
+  margin-bottom: 25px;
+}
+
+.input-box input {
+  width: 100%;
+  padding: 12px 15px;
+  background: transparent;
+  border: 1px solid #bbb;
+  border-radius: 8px;
+  color: #fff;
+  outline: none;
+  transition: 0.3s;
+  font-size: 16px;
+}
+
+.input-box input:focus {
+  border-color: #ff6f61;
+  box-shadow: 0 0 10px rgba(255, 111, 97, 0.6);
+}
+
+.input-box label {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  font-size: 15px;
+  color: #ddd;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: 0.3s;
+}
+
+.input-box input:focus + label,
+.input-box input:valid + label {
+  top: -8px;
+  font-size: 12px;
+  color: #ff6f61;
+}
+
+/* Error message */
+.error {
+  color: #ff7b7b;
+  font-size: 14px;
+  margin-top: -10px;
+  margin-bottom: 15px;
+}
+
+/* Gradient button */
+.signup-btn {
+  width: 100%;
+  padding: 14px 0;
+  margin-top: 10px;
+  background: linear-gradient(90deg, #ff512f, #dd2476);
+  border: none;
+  color: white;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.signup-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(255, 81, 47, 0.5);
+}
+
+/* Social login */
+.social-area {
+  margin-top: 25px;
+}
+
+.social-area p {
+  margin-bottom: 10px;
+  color: #ddd;
+}
+
+.social-icons {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.social-icons i {
+  font-size: 26px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.social-icons i:hover {
+  transform: scale(1.2);
+  color: #ff6f61;
+}
+
+/* Login link */
+.login-link {
+  margin-top: 20px;
+  font-size: 15px;
+  color: #eee;
+}
+
+.login-link a {
+  color: #ff6f61;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}

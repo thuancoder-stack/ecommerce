@@ -1,0 +1,172 @@
+/* -------------------------------
+   GLOBAL AUTH PAGE WRAPPER
+--------------------------------*/
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #fafafa;
+  padding: 20px;
+}
+
+/* -------------------------------
+   AUTH CARD (TRẮNG + BÓNG NHẸ)
+--------------------------------*/
+.auth-card {
+  width: 420px;
+  background: #ffffff;
+  padding: 35px;
+  border-radius: 16px;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+/* -------------------------------
+   TITLE
+--------------------------------*/
+.auth-title {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 25px;
+  color: #222;
+}
+
+/* -------------------------------
+   INPUT GROUP
+--------------------------------*/
+.input-box {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.input-box label {
+  display: block;
+  font-size: 14px;
+  color: #444;
+  margin-bottom: 6px;
+}
+
+.input-box input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  font-size: 15px;
+  outline: none;
+  transition: 0.25s ease;
+}
+
+.input-box input:focus {
+  border-color: #fed700;
+  box-shadow: 0 0 6px rgba(254, 215, 0, 0.4);
+}
+
+/* -------------------------------
+   ERROR TEXT
+--------------------------------*/
+.error-text {
+  color: #e63946;
+  font-size: 14px;
+  margin-top: -10px;
+  margin-bottom: 15px;
+}
+
+/* -------------------------------
+   BUTTON CHÍNH (TONE VÀNG)
+--------------------------------*/
+.btn-primary {
+  width: 100%;
+  padding: 12px 0;
+  background: #fed700;
+  border: none;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+  color: #000;
+}
+
+.btn-primary:hover {
+  background: #e5c100;
+}
+
+/* -------------------------------
+   GOOGLE LOGIN BUTTON
+--------------------------------*/
+.btn-google {
+  width: 100%;
+  margin-top: 15px;
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 12px 0;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  align-items: center;
+
+  transition: 0.25s;
+}
+
+.btn-google img {
+  width: 20px;
+}
+
+.btn-google:hover {
+  background: #f7f7f7;
+}
+
+/* -------------------------------
+   FOOTER LINK
+--------------------------------*/
+.auth-footer {
+  margin-top: 18px;
+  font-size: 15px;
+  color: #333;
+}
+
+.auth-footer a {
+  color: #f2c200;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+/* -------------------------------
+   SOCIAL ICON AREA (SIGNUP)
+--------------------------------*/
+.social-area {
+  margin-top: 20px;
+}
+
+.social-area p {
+  font-size: 15px;
+  color: #555;
+}
+
+.social-icons {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.social-icons i {
+  font-size: 26px;
+  cursor: pointer;
+  color: #555;
+  transition: 0.25s;
+}
+
+.social-icons i:hover {
+  transform: scale(1.15);
+  color: #fed700;
+}

@@ -1,0 +1,92 @@
+.orders-wrapper {
+  max-width: 900px;
+  margin: 80px auto;
+  padding: 20px;
+}
+
+.orders-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 25px;
+  color: #222;
+}
+
+.no-orders {
+  font-size: 18px;
+  color: #666;
+}
+
+.orders-list {
+  display: grid;
+  gap: 20px;
+}
+
+.order-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+  border-left: 5px solid #fed700;
+}
+
+.order-card h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.order-card strong {
+  color: #444;
+}
+
+.order-card ul {
+  margin-top: 10px;
+  padding-left: 20px;
+}
+
+.order-card li {
+  margin-bottom: 4px;
+  color: #333;
+}
+
+.order-card h4 {
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}\.thankyou-box {
+  text-align: center;
+  margin-top: 30px;
+  padding: 20px 10px;
+}
+
+.thank-text {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.thank-btn {
+  background: #fed700;
+  padding: 12px 25px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #222;
+  text-decoration: none;
+  transition: 0.3s;
+  display: inline-block;
+}
+
+.thank-btn:hover {
+  background: #f4c600;
+  color: #000;
+}
+
+.order-link {
+  text-decoration: none;
+  color: #222;
+}
+
+.order-link:hover {
+  color: #d1a200;
+}

@@ -1,0 +1,28 @@
+.ai-widget {
+  background: #fff;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.1);
+}
+
+.ai-widget input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px;
+}
+
+.ai-widget button {
+  width: 100%;
+  background: #c2e917;
+  color: #fff;
+  border: none;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.ai-item {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #fafafa;
+}

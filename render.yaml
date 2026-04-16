@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: react-ecommerce-ai
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: server-ai
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: PORT
+        value: 10000
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CHAT_MODEL
+        value: gpt-4o-mini
+      - key: EMBEDDING_MODEL
+        value: text-embedding-3-small
+      - key: USE_EMBEDDINGS
+        value: 0
+      - key: RATE_MAX
+        value: 60

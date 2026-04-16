@@ -1,0 +1,146 @@
+.od-wrapper {
+  max-width: 900px;
+  margin: 80px auto;
+  padding: 20px;
+}
+
+.od-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 25px;
+}
+
+.od-card {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+  border-left: 6px solid #fed700;
+}
+
+.od-card p {
+  font-size: 16px;
+  margin: 8px 0;
+}
+
+.od-status {
+  padding: 3px 10px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.od-status.processing {
+  background: #fff3cd;
+  color: #b88a00;
+}
+
+.od-status.delivered {
+  background: #d4edda;
+  color: #1e7e34;
+}
+
+.od-subtitle {
+  margin-top: 20px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.od-items {
+  margin-top: 10px;
+  padding-left: 10px;
+}
+
+.od-items li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.od-total {
+  margin-top: 25px;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+}
+
+.od-total span {
+  color: #d19a00;
+}
+
+.od-buttons {
+  margin-top: 30px;
+  display: flex;
+  gap: 15px;
+}
+
+.od-btn {
+  padding: 10px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.od-btn.yellow {
+  background: #fed700;
+  color: #222;
+}
+
+.od-btn.outline {
+  border: 2px solid #fed700;
+  color: #222;
+}
+
+.od-btn.outline:hover {
+  background: #ffe78b;
+}
+.timeline {
+  display: flex;
+  justify-content: space-between;
+  margin: 25px 0;
+  padding: 20px 10px;
+  background: #fffdf0;
+  border-radius: 12px;
+  border: 2px solid #ffe28a;
+}
+
+.step {
+  text-align: center;
+  width: 20%;
+  opacity: 0.4;
+  transition: 0.3s;
+}
+
+.step.active {
+  opacity: 1;
+}
+
+.step span {
+  font-size: 26px;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.step p {
+  font-weight: 600;
+  color: #5c4b00;
+}
+.od-admin-controls {
+  margin-top: 30px;
+  display: flex;
+  gap: 10px;
+}
+
+.od-admin-controls button {
+  padding: 10px 15px;
+  background: #fed700;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.od-admin-controls button:hover {
+  background: #e6c100;
+}
