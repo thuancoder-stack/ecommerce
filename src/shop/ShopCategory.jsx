@@ -1,18 +1,13 @@
 import React from 'react'
 
-const ShopCategory = ({ filterItem, menuItems = [], selectedCategory = 'All' }) => {
+const ShopCategory = ({ filterItem, menuItems = [], selectedCategory = 'Tất cả' }) => {
   return (
     <>
       <div className="widget-header">
-        <h5 className="widget-title">All Categories</h5>
+        <h5 className="widget-title">Danh mục sản phẩm</h5>
       </div>
       <div>
-        <button
-          className={`m-2 ${selectedCategory === 'All' ? 'bg-warning' : ''}`}
-          onClick={() => filterItem('All')}
-        >
-          All
-        </button>
+
 
         {menuItems.map((Val, id) => (
           <button

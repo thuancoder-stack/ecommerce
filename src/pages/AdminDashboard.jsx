@@ -3,6 +3,9 @@ import { AuthContext } from "../contexts/AuthProvider";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase/firebase.config";
 import { Link, useNavigate } from "react-router-dom";
+import { ROUTES } from "../app/router/paths.js";
+import { isAdminUser } from "../features/auth/utils/isAdminEmail.js";
+import { formatVND } from "../utils/currency";
 
 /*
 ====================================================
@@ -28,9 +31,9 @@ const AdminDashboard = () => {
     if (!user) return;
 
     // ❌ chỉ admin
-    if (user.email !== "admin@gmail.com") {
-      alert("You are not allowed to access admin dashboard!");
-      navigate("/");
+    if (!isAdminUser(user)) {
+      alert("Bạn không có quyền truy cập trang quản trị!");
+      navigate(ROUTES.home);
       return;
     }
 
@@ -117,7 +120,7 @@ const AdminDashboard = () => {
     return (
       <div className="text-center py-5">
         <div className="spinner-border text-warning" />
-        <p className="mt-3">Loading dashboard...</p>
+        <p className="mt-3">Đang tải...</p>
       </div>
     );
   }
@@ -129,10 +132,10 @@ const AdminDashboard = () => {
       {/* ===================== HEADER ===================== */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h3 className="fw-bold">
-          📊 Admin Dashboard
+          📊 Tổng quan Quản trị
         </h3>
         <span className="badge bg-warning text-dark px-3 py-2">
-          Logged in as Admin
+          Đăng nhập với tư cách Quản trị viên
         </span>
       </div>
 
@@ -142,9 +145,9 @@ const AdminDashboard = () => {
         <div className="col-md-3">
           <div className="card shadow-sm border-0">
             <div className="card-body">
-              <h6 className="text-muted">Total Revenue</h6>
+              <h6 className="text-muted">Tổng doanh thu</h6>
               <h3 className="fw-bold text-warning">
-                ${totalRevenue.toLocaleString()}
+                {formatVND(totalRevenue)}
               </h3>
             </div>
           </div>
@@ -153,7 +156,7 @@ const AdminDashboard = () => {
         <div className="col-md-3">
           <div className="card shadow-sm border-0">
             <div className="card-body">
-              <h6 className="text-muted">Total Orders</h6>
+              <h6 className="text-muted">Tổng đơn hàng</h6>
               <h3 className="fw-bold">{totalOrders}</h3>
             </div>
           </div>
@@ -162,7 +165,7 @@ const AdminDashboard = () => {
         <div className="col-md-3">
           <div className="card shadow-sm border-0">
             <div className="card-body">
-              <h6 className="text-muted">Items Sold</h6>
+              <h6 className="text-muted">Sản phẩm đã bán</h6>
               <h3 className="fw-bold">{totalItemsSold}</h3>
             </div>
           </div>
@@ -171,7 +174,7 @@ const AdminDashboard = () => {
         <div className="col-md-3">
           <div className="card shadow-sm border-0">
             <div className="card-body">
-              <h6 className="text-muted">Customers</h6>
+              <h6 className="text-muted">Khách hàng</h6>
               <h3 className="fw-bold">{totalCustomers}</h3>
             </div>
           </div>
@@ -184,25 +187,25 @@ const AdminDashboard = () => {
 
         <div className="col-md-3">
           <div className="alert alert-warning">
-            Processing: <strong>{processingOrders}</strong>
+            Đang xử lý: <strong>{processingOrders}</strong>
           </div>
         </div>
 
         <div className="col-md-3">
           <div className="alert alert-info">
-            Shipping: <strong>{shippingOrders}</strong>
+            Đang giao: <strong>{shippingOrders}</strong>
           </div>
         </div>
 
         <div className="col-md-3">
           <div className="alert alert-success">
-            Delivered: <strong>{deliveredOrders}</strong>
+            Đã giao: <strong>{deliveredOrders}</strong>
           </div>
         </div>
 
         <div className="col-md-3">
           <div className="alert alert-danger">
-            Cancelled: <strong>{cancelledOrders}</strong>
+            Đã hủy: <strong>{cancelledOrders}</strong>
           </div>
         </div>
 
@@ -211,17 +214,17 @@ const AdminDashboard = () => {
       {/* ===================== LATEST ORDERS ===================== */}
       <div className="card shadow-sm border-0 mb-4">
         <div className="card-header bg-white fw-bold">
-          Latest Orders
+          Đơn hàng mới nhất
         </div>
         <div className="table-responsive">
           <table className="table table-hover align-middle mb-0">
             <thead className="table-light">
               <tr>
                 <th>#</th>
-                <th>User</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th>Date</th>
+                <th>Người dùng</th>
+                <th>Tổng đơn</th>
+                <th>Trạng thái</th>
+                <th>Ngày đặt</th>
                 <th></th>
               </tr>
             </thead>
@@ -230,7 +233,7 @@ const AdminDashboard = () => {
                 <tr key={order.id}>
                   <td>{i + 1}</td>
                   <td>{order.userEmail || order.userId}</td>
-                  <td>${order.total}</td>
+                  <td>{formatVND(order.total)}</td>
                   <td>
                     <span
                       className={`badge ${
@@ -241,7 +244,7 @@ const AdminDashboard = () => {
                           : "bg-warning"
                       }`}
                     >
-                      {order.status}
+                      {order.status === "Processing" ? "Đang xử lý" : order.status === "Shipping" ? "Đang giao" : order.status === "Delivered" ? "Đã giao" : "Đã hủy"}
                     </span>
                   </td>
                   <td>{order.date}</td>
@@ -250,7 +253,7 @@ const AdminDashboard = () => {
                       to={`/orders/${order.id}`}
                       className="btn btn-sm btn-outline-primary"
                     >
-                      View
+                      Chi tiết
                     </Link>
                   </td>
                 </tr>
@@ -258,7 +261,7 @@ const AdminDashboard = () => {
               {latestOrders.length === 0 && (
                 <tr>
                   <td colSpan="6" className="text-center py-4">
-                    No orders found
+                    Không có đơn hàng nào
                   </td>
                 </tr>
               )}
@@ -270,14 +273,14 @@ const AdminDashboard = () => {
       {/* ===================== TOP PRODUCTS ===================== */}
       <div className="card shadow-sm border-0">
         <div className="card-header bg-white fw-bold">
-          Top Selling Products
+          Sản phẩm bán chạy nhất
         </div>
         <div className="table-responsive">
           <table className="table table-striped mb-0">
             <thead>
               <tr>
-                <th>Product</th>
-                <th>Quantity Sold</th>
+                <th>Sản phẩm</th>
+                <th>Số lượng đã bán</th>
               </tr>
             </thead>
             <tbody>
@@ -290,7 +293,7 @@ const AdminDashboard = () => {
               {topProducts.length === 0 && (
                 <tr>
                   <td colSpan="2" className="text-center py-4">
-                    No sales data
+                    Không có dữ liệu
                   </td>
                 </tr>
               )}

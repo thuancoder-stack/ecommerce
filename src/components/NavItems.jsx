@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import logo from "../assets/images/logo/logo.png";
+import { ROUTES } from "../app/router/paths.js";
 import { AuthContext } from "../contexts/AuthProvider";
 import { CartContext } from "../contexts/CartContext";
+import { isAdminUser } from "../features/auth/utils/isAdminEmail.js";
 
 const NavItems = () => {
   const [menuToggle, setMenuToggle] = useState(false);
@@ -12,15 +14,15 @@ const NavItems = () => {
 
   const { user, logOut } = useContext(AuthContext);
   const { cartItems } = useContext(CartContext);
+  const isAdmin = isAdminUser(user);
 
-  // ⭐ Cart badge count
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  // ⭐ FIXED HEADER
   useEffect(() => {
     const handleScroll = () => {
       setHeaderFixed(window.scrollY > 300);
     };
+
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -31,61 +33,84 @@ const NavItems = () => {
   };
 
   return (
-    <header className={`header-section style-4 ${headerFixed ? "header-fixed fadeInUp" : ""}`}>
+    <header
+      className={`header-section style-4 ${
+        headerFixed ? "header-fixed fadeInUp" : ""
+      }`}
+    >
       <div className="header-bottom">
         <div className="container">
           <div className="header-wrapper">
-
-            {/* ===================== LOGO ===================== */}
             <div className="logo-search-acte">
               <div className="logo">
-                <Link to="/">
+                <Link to={ROUTES.home}>
                   <img src={logo} alt="logo" />
                 </Link>
               </div>
             </div>
 
-            {/* ===================== MENU AREA ===================== */}
             <div className="menu-area">
               <div className="menu">
                 <ul className={`lab-ul ${menuToggle ? "active" : ""}`}>
-                  <li><Link to="/">Home</Link></li>
-                  <li><Link to="/shop">Shop</Link></li>
-                  <li><Link to="/blog">Blog</Link></li>
-                  <li><Link to="/about">About</Link></li>
-                  <li><Link to="/contact">Contact</Link></li>
+                  <li>
+                    <Link to={ROUTES.home}>Home</Link>
+                  </li>
+                  <li>
+                    <Link to={ROUTES.shop}>Shop</Link>
+                  </li>
+                  <li>
+                    <Link to={ROUTES.blog}>Blog</Link>
+                  </li>
+                  <li>
+                    <Link to={ROUTES.about}>About</Link>
+                  </li>
+                  <li>
+                    <Link to={ROUTES.contact}>Contact</Link>
+                  </li>
 
-                  {/* ⭐ ADMIN — Mobile */}
-                  {user?.email === "admin@gmail.com" && (
-                    <>
-                  
-                      <li><Link to="/admin/dashboard" className="text-warning fw-bold">Dashboard</Link></li>
-                    </>
+                  {isAdmin && (
+                    <li>
+                      <Link
+                        to={ROUTES.admin.dashboard}
+                        className="text-warning fw-bold"
+                      >
+                        Dashboard
+                      </Link>
+                    </li>
                   )}
                 </ul>
               </div>
 
-              {/* ===================== CART ICON — chỉ hiện khi login ===================== */}
               {user && (
-                <Link to="/cart-page" className="cart-icon-nav">
+                <Link to={ROUTES.cart} className="cart-icon-nav">
                   <i className="icofont-cart"></i>
-                  {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+                  {cartCount > 0 && (
+                    <span className="cart-badge">{cartCount}</span>
+                  )}
                 </Link>
               )}
 
-              {/* ===================== LOGIN / REGISTER ===================== */}
               {!user && (
                 <>
-                  <Link to="/sign-up" className="lab-btn me-3 d-none d-md-block">Create Account</Link>
-                  <Link to="/login" className="d-none d-md-block">Log in</Link>
+                  <Link
+                    to={ROUTES.signup}
+                    className="lab-btn me-3 d-none d-md-block"
+                  >
+                    Create Account
+                  </Link>
+                  <Link to={ROUTES.login} className="d-none d-md-block">
+                    Log in
+                  </Link>
                 </>
               )}
 
-              {/* ===================== USER DROPDOWN ===================== */}
               {user && (
                 <div className="user-menu">
                   <img
-                    src={user.photoURL || "https://i.postimg.cc/tg3g0QvZ/avatar-default.png"}
+                    src={
+                      user.photoURL ||
+                      "https://i.postimg.cc/tg3g0QvZ/avatar-default.png"
+                    }
                     className="user-avatar"
                     alt="avatar"
                     onClick={() => setDropdownOpen(!dropdownOpen)}
@@ -95,23 +120,31 @@ const NavItems = () => {
                     <div className="dropdown-menu-user">
                       <p className="username">{user.displayName || "User"}</p>
 
-                      <Link to="/cart-page" onClick={() => setDropdownOpen(false)}>
+                      <Link
+                        to={ROUTES.cart}
+                        onClick={() => setDropdownOpen(false)}
+                      >
                         Shopping Cart
                       </Link>
 
-                      <Link to="/profile" onClick={() => setDropdownOpen(false)}>
+                      <Link
+                        to={ROUTES.profile}
+                        onClick={() => setDropdownOpen(false)}
+                      >
                         Profile
                       </Link>
 
-                      <Link to="/orders" onClick={() => setDropdownOpen(false)}>
+                      <Link
+                        to={ROUTES.orders}
+                        onClick={() => setDropdownOpen(false)}
+                      >
                         Orders
                       </Link>
 
-                      {/* ⭐ ADMIN */}
-                      {user.email === "admin@gmail.com" && (
+                      {isAdmin && (
                         <>
                           <Link
-                            to="/admin/orders"
+                            to={ROUTES.admin.orders}
                             className="text-warning fw-bold"
                             onClick={() => setDropdownOpen(false)}
                           >
@@ -119,7 +152,7 @@ const NavItems = () => {
                           </Link>
 
                           <Link
-                            to="/admin/dashboard"
+                            to={ROUTES.admin.dashboard}
                             className="text-warning fw-bold"
                             onClick={() => setDropdownOpen(false)}
                           >
@@ -136,15 +169,15 @@ const NavItems = () => {
                 </div>
               )}
 
-              {/* ===================== MOBILE MENU BUTTON ===================== */}
               <div
                 onClick={() => setMenuToggle(!menuToggle)}
                 className={`header-bar d-lg-none ${menuToggle ? "active" : ""}`}
               >
-                <span></span><span></span><span></span>
+                <span></span>
+                <span></span>
+                <span></span>
               </div>
 
-              {/* Extra icon */}
               <div
                 className="eclipsis-bar d-md-none"
                 onClick={() => setSocialToggle(!socialToggle)}
@@ -152,12 +185,10 @@ const NavItems = () => {
                 <i className="icofont-info-square"></i>
               </div>
             </div>
-
           </div>
         </div>
       </div>
 
-      {/* ===================== INLINE CSS ===================== */}
       <style>{`
         .cart-icon-nav {
           position: relative;
@@ -191,7 +222,7 @@ const NavItems = () => {
           background: white;
           padding: 12px;
           border-radius: 6px;
-          box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+          box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
           min-width: 160px;
           z-index: 999;
         }
@@ -220,7 +251,6 @@ const NavItems = () => {
           margin-bottom: 8px;
         }
       `}</style>
-
     </header>
   );
 };

@@ -1,7 +1,7 @@
-import React, { useState, useContext } from "react";
-import { AuthContext } from "../contexts/AuthProvider";
-import { useNavigate } from "react-router-dom";
+import React, { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { AuthContext } from "../contexts/AuthProvider";
 import { auth } from "../firebase/firebase.config";
 
 const Login = () => {
@@ -13,8 +13,8 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleLogin = (e) => {
-    e.preventDefault();
+  const handleLogin = (event) => {
+    event.preventDefault();
 
     login(email, password)
       .then(() => {
@@ -43,22 +43,24 @@ const Login = () => {
 
         <form onSubmit={handleLogin}>
           <div className="input-box">
-            <label>Email Address</label>
+            <label htmlFor="login-email">Email Address</label>
             <input
+              id="login-email"
               type="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
             />
           </div>
 
           <div className="input-box">
-            <label>Password</label>
+            <label htmlFor="login-password">Password</label>
             <input
+              id="login-password"
               type="password"
               required
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(event) => setPassword(event.target.value)}
             />
           </div>
 
@@ -69,7 +71,7 @@ const Login = () => {
           </button>
         </form>
 
-        <button className="btn-google" onClick={handleGoogleLogin}>
+        <button className="btn-google" type="button" onClick={handleGoogleLogin}>
           <img
             src="https://i.pinimg.com/736x/7e/c0/87/7ec08704497ed80cc25e5dd851f7d0a7.jpg"
             alt="google"
@@ -78,7 +80,7 @@ const Login = () => {
         </button>
 
         <p className="auth-footer">
-          Don’t have an account? <a href="/sign-up">Create Account</a>
+          Don't have an account? <Link to="/sign-up">Create Account</Link>
         </p>
       </div>
     </div>

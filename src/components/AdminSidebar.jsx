@@ -1,21 +1,36 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import { ROUTES } from "../app/router/paths.js";
 
 const AdminSidebar = () => {
   const { pathname } = useLocation();
 
   const menu = [
-    { path: "/admin/dashboard", label: "Dashboard", icon: "icofont-dashboard" },
-    { path: "/admin/orders", label: "Orders", icon: "icofont-box" },
-    { path: "/admin/products", label: "Products", icon: "icofont-ui-folder" },
-    { path: "/admin/customers", label: "Customers", icon: "icofont-users" },
+    {
+      path: ROUTES.admin.dashboard,
+      label: "Dashboard",
+      icon: "icofont-dashboard",
+    },
+    {
+      path: ROUTES.admin.orders,
+      label: "Orders",
+      icon: "icofont-box",
+    },
+    {
+      path: ROUTES.admin.products,
+      label: "Products",
+      icon: "icofont-ui-folder",
+    },
+    {
+      path: ROUTES.admin.customers,
+      label: "Customers",
+      icon: "icofont-users",
+    },
   ];
 
   return (
     <div className="card border-0 shadow-sm rounded-4">
       <div className="card-body">
-
-        {/* LOGO */}
         <div className="text-center mb-4">
           <h4 className="fw-bold text-warning mb-0">ShopCart</h4>
           <small className="text-muted">Admin Panel</small>
@@ -40,7 +55,7 @@ const AdminSidebar = () => {
 
           <hr />
 
-          <Link to="/" className="nav-link text-dark px-3">
+          <Link to={ROUTES.home} className="nav-link text-dark px-3">
             <i className="icofont-home me-2 fs-5" />
             Back to Shop
           </Link>

@@ -1,148 +1,108 @@
-import React, {useState} from 'react'
+import React, { useState, useEffect } from 'react'
 import Ratting from '../components/Ratting';
 import { Link } from "react-router-dom";
-const title = "Our Products";
+import { formatVND } from '../utils/currency';
 
-const ProductData = [
-{
-imgUrl: 'src/assets/images/categoryTab/01.jpg',
-cate: 'Shoes',
-title: 'Nike Premier X',
-author: 'assets/images/course/author/01.jpg',
-brand: 'Nike',
-price: '$199.00',
-id: 1,
-},
-{
-imgUrl: 'src/assets/images/categoryTab/02.jpg',
-cate: 'Bags',
-title: 'Asthetic Bags',
-author: 'assets/images/course/author/02.jpg',
-brand: 'D&J Bags',
-price: '$199.00',
-id: 2,
-},
-{
-imgUrl: 'src/assets/images/categoryTab/03.jpg',
-cate: 'Phones',
-title: 'iPhone 12',
-author: 'src/assets/images/categoryTab/brand/apple.png',
-brand: 'Apple',
-price: '$199.00',
-id: 3,
-},
-{
-imgUrl: 'src/assets/images/categoryTab/04.jpg',
-cate: 'Bags',
-title: 'Hiking Bag 15 Nh100',
-author: 'assets/images/course/author/04.jpg',
-brand: 'Gucci',
-price: '$199.00',
-id: 4,
-},
-{
-imgUrl: 'src/assets/images/categoryTab/05.jpg',
-cate: 'Shoes',
-title: 'Outdoor Sports Shoes',
-author: 'assets/images/course/author/05.jpg',
-brand: 'Nike',
-price: '$199.00',
-id: 5,
-},
-{
-imgUrl: 'src/assets/images/categoryTab/06.jpg',
-cate: 'Beauty',
-title: 'COSRX Snail Mucin',
-author: 'assets/images/course/author/06.jpg',
-brand: 'Zaara',
-price: '$199.00',
-id: 6,
-},
-{
-imgUrl: 'src/assets/images/categoryTab/07.jpg',
-cate: 'Bags',
-title: 'Look Less Chanel Bag ',
-author: 'assets/images/course/author/01.jpg',
-brand: 'Gucci',
-price: '$199.00',
-id: 7,
-},
-{
-imgUrl: 'src/assets/images/categoryTab/08.jpg',
-cate: 'Shoes',
-title: 'Casual Sneakers',
-author: 'assets/images/course/author/02.jpg',
-brand: 'Bata',
-price: '$199.00',
-id: 8,
-},
-]
+const title = "Sản phẩm của chúng tôi";
 
-const CategoryShowCase = () => {
-    const [items, setItem] = useState(ProductData);
+const CategoryShowCase = ({ products = [] }) => {
+    const [items, setItem] = useState([]);
+    const [selectedCategory, setSelectedCategory] = useState("Tất cả");
+
+    useEffect(() => {
+        // Fallback to avoid empty screen if products not loaded yet
+        if (products.length > 0) {
+            setItem(products);
+        }
+    }, [products]);
+
     const filterItem = (cateItem) => {
-        const updatedItems = ProductData.filter((curElem) => {
-            return curElem.cate === cateItem;
-        });
-        setItem(updatedItems);
+        setSelectedCategory(cateItem);
+        if (cateItem === "Tất cả") {
+            setItem(products);
+        } else {
+            const updatedItems = products.filter((curElem) => {
+                return (curElem.category || curElem.cate) === cateItem;
+            });
+            setItem(updatedItems);
+        }
     };
-  return <div className='course-section style-3 padding-tb'>
-        <div className="course-shape one"><img src="/src/assets/images/shape-img/icon/01.png" alt="" /></div>
-        <div className="course-shape two"><img src="/src/assets/images/shape-img/icon/02.png" alt="" /></div>
-        <div className="container">
-            <div className="section-header ">
-                <h2 className="title">{title}</h2>
-                <div className="course-filter-group">
-                    <ul className="lab-ul">
-                        <li onClick={() => setItem(ProductData)}>All</li>
-                        <li onClick={() => filterItem("Shoes")}>Shoes</li>
-                        <li onClick={() => filterItem("Bags")}>Bags</li>
-                        <li onClick={() => filterItem("Phones")}>Phones</li>
-                        <li onClick={() => filterItem("Beauty")}>Beauty</li>
-                    </ul>
+
+    return (
+        <div className='course-section style-3 padding-tb'>
+            <div className="course-shape one"><img src="/src/assets/images/shape-img/icon/01.png" alt="" /></div>
+            <div className="course-shape two"><img src="/src/assets/images/shape-img/icon/02.png" alt="" /></div>
+            <div className="container">
+                <div className="section-header ">
+                    <h2 className="title">{title}</h2>
+                    <div className="course-filter-group">
+                        <ul className="lab-ul">
+                            <li className={selectedCategory === "Tất cả" ? "active" : ""} onClick={() => filterItem("Tất cả")}>Tất cả</li>
+                            <li className={selectedCategory === "Sneaker nam" ? "active" : ""} onClick={() => filterItem("Sneaker nam")}>Giày Sneaker</li>
+                            <li className={selectedCategory === "Quần nam" ? "active" : ""} onClick={() => filterItem("Quần nam")}>Quần nam</li>
+                            <li className={selectedCategory === "Túi xách" ? "active" : ""} onClick={() => filterItem("Túi xách")}>Túi xách</li>
+                            <li className={selectedCategory === "Áo thun nam" ? "active" : ""} onClick={() => filterItem("Áo thun nam")}>Áo nam</li>
+                        </ul>
+                    </div>
                 </div>
 
-            </div>
-            <div className="section-wrapper">
-                <div className="row g-4 justify-content-center row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-1">
-                    {items.map((product) => (
-                        <div key={product.id} className='col'>
-                            <div className="course-item style-4 mb-5">
-                                <div className='course-inner'>
-                                    <div className='course-thumb'>
-                                        <img src={product.imgUrl} alt={product.title} />
-                                        <div className='course-category'>
-                                            <div className='course-cate'>
-                                                <a href="#">{product.cate}</a>
-                                            </div>
-                                            <div className='course-review'>
-                                                <Ratting />
+                <div className="section-wrapper">
+                    <div className="row g-4 justify-content-center row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-1">
+                        {items.slice(0, 8).map((product) => (
+                            <div key={product.id} className='col'>
+                                <div className="course-item style-4 mb-5">
+                                    <div className='course-inner'>
+                                        <div className='course-thumb'>
+                                            <Link to={`/shop/${product.id}`}>
+                                                <img 
+                                                    src={product.img || product.imgUrl} 
+                                                    alt={product.name || product.title} 
+                                                    style={{ height: '240px', objectFit: 'cover', width: '100%', borderRadius: '15px' }}
+                                                />
+                                            </Link>
+                                            <div className='course-category'>
+                                                <div className='course-cate'>
+                                                    <a href="#">{product.category || product.cate}</a>
+                                                </div>
+                                                <div className='course-review'>
+                                                    <Ratting />
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div className='course-content'>
-                                        <Link to={`/shop/${product.id}`}>
-                                            <h6>{product.title}</h6>
-                                        </Link>
-                                        <div className='course-footer'>
-                                            <div className='course-author'>
-                                                <Link to="/" className="ca-name">{product.brand}</Link>
-                                            </div>
-                                            <div className='course-price'>
-                                                {product.price}
+                                        <div className='course-content'>
+                                            <Link to={`/shop/${product.id}`}>
+                                                <h6>{product.name || product.title}</h6>
+                                            </Link>
+                                            <div className='course-footer'>
+                                                <div className='course-author'>
+                                                    <Link to="/" className="ca-name">{product.seller || product.brand}</Link>
+                                                </div>
+                                                <div className='course-price fw-bold text-warning'>
+                                                    {formatVND(Number(product.price))}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                        ))}
+                    </div>
+                    {items.length === 0 && (
+                        <div className="text-center py-5">
+                            <p className="text-muted">Đang tải sản phẩm hoặc không có sản phẩm nào...</p>
                         </div>
-                    ))}
+                    )}
                 </div>
             </div>
             
+            <style>{`
+                .course-filter-group ul li { cursor: pointer; transition: all 0.3s; padding: 5px 15px; border-radius: 20px; }
+                .course-filter-group ul li.active { background: #ffcc00; color: #000; font-weight: 700; }
+                .course-thumb img { transition: transform 0.5s; }
+                .course-item:hover .course-thumb img { transform: scale(1.05); }
+            `}</style>
         </div>
-  </div>
-       
+    );
 };
 
 export default CategoryShowCase

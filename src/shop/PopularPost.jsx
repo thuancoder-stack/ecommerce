@@ -1,12 +1,12 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 
-const title = "Most Popular Posts"
+const title = "Bài Viết Nổi Bật"
 const postList = [
-  { id:1, imgUrl: '/src/assets/images/blog/10.jpg', imgAlt: 'rajibraj91', title: 'Poor People Campaign Our Resources', date: 'Jun 05,2022' },
-  { id:2, imgUrl: '/src/assets/images/blog/11.jpg', imgAlt: 'rajibraj91', title: 'Poor Peoples Campaign Our Resources', date: 'Jun 05,2022' },
-  { id:3, imgUrl: '/src/assets/images/blog/12.jpg', imgAlt: 'rajibraj91', title: 'Poor Peoples Campaign Our Resources', date: 'Jun 05,2022' },
-  { id:4, imgUrl: '/src/assets/images/blog/09.jpg', imgAlt: 'rajibraj91', title: 'Poor Peoples Campaign Our Resources', date: 'Jun 05,2022' },
+  { id:1, imgUrl: '/src/assets/images/blog/10.jpg', imgAlt: 'rajibraj91', title: 'Xu hướng thời trang dạo phố', date: '05 Thg 6, 2024' },
+  { id:2, imgUrl: '/src/assets/images/blog/11.jpg', imgAlt: 'rajibraj91', title: 'Bí kíp săn đồ giảm giá rẻ nhất', date: '12 Thg 6, 2024' },
+  { id:3, imgUrl: '/src/assets/images/blog/12.jpg', imgAlt: 'rajibraj91', title: 'Phối đồ cực đỉnh cho ngày hè', date: '18 Thg 5, 2024' },
+  { id:4, imgUrl: '/src/assets/images/blog/09.jpg', imgAlt: 'rajibraj91', title: 'Bộ sưu tập Sneaker cực hiếm', date: '02 Thg 5, 2024' },
 ]
 
 const PopularPost = () => {

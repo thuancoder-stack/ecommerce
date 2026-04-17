@@ -1,87 +1,139 @@
 import React, { useContext } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Ratting from "../components/Ratting";
 import { CartContext } from "../contexts/CartContext";
+import { formatVND } from "../utils/currency";
 
 const ProductCards = ({ GridList, products }) => {
   const { addToCart } = useContext(CartContext);
+  const navigate = useNavigate();
+
+  const handleQuickAdd = (product) => {
+    // Nếu sản phẩm có biến thể (Size hoặc Màu), bắt buộc vào trang chi tiết để chọn
+    const hasVariants = (product.sizes && product.sizes.length > 0) || (product.colors && product.colors.length > 0);
+
+    if (hasVariants) {
+      // Điều hướng về trang chi tiết
+      navigate(`/shop/${product.id}`);
+    } else {
+      // Thêm thẳng vào giỏ nếu là sản phẩm thường
+      addToCart({
+        ...product,
+        size: "N/A",
+        color: "N/A",
+        quantity: 1
+      });
+      alert("✅ Đã thêm vào giỏ hàng!");
+    }
+  };
 
   return (
-    <div className="row justify-content-center">
+    <div className={`row ${GridList ? "justify-content-center" : ""}`}>
       {products.map((product) =>
         GridList ? (
           /* ================= GRID VIEW ================= */
-          <div key={product.id} className="col-lg-4 col-md-6 col-12 mb-4">
-            <div className="product-item text-center">
-              <div className="product-thumb position-relative overflow-hidden">
+          <div key={product.id} className="col-lg-4 col-md-6 col-sm-6 col-12 mb-4">
+            <div className="product-card shadow-sm border-0 h-100 bg-white">
+              <div className="product-card-thumb overflow-hidden position-relative">
                 <img
                   src={product.img}
                   alt={product.name}
-                  className="img-fluid"
+                  className="product-img"
+                  loading="lazy"
                 />
-
-                {/* ===== HOVER ICONS ===== */}
-                <div className="product-hover-actions d-flex">
-                  <Link to={`/shop/${product.id}`} className="action-btn">
-                    <i className="icofont-eye" />
-                  </Link>
-
-                  <button className="action-btn">
-                    <i className="icofont-heart" />
-                  </button>
-
-                  <button
-                    className="action-btn"
-                    onClick={() => addToCart(product)}
-                  >
-                    <i className="icofont-cart" />
-                  </button>
+                
+                {/* ACTION OVERLAY */}
+                <div className="product-card-overlay">
+                  <div className="action-buttons">
+                    <button 
+                      className="btn-action" 
+                      onClick={() => handleQuickAdd(product)}
+                      title="Thêm vào giỏ"
+                    >
+                      <i className="icofont-cart"></i>
+                    </button>
+                    <Link 
+                      to={`/shop/${product.id}`} 
+                      className="btn-action"
+                      title="Xem chi tiết"
+                    >
+                      <i className="icofont-eye"></i>
+                    </Link>
+                    <button className="btn-action" title="Yêu thích">
+                      <i className="icofont-heart"></i>
+                    </button>
+                  </div>
                 </div>
+
+                {/* BADGE (Optional) */}
+                {product.price < 500000 && (
+                  <span className="product-badge bg-danger">Giảm giá</span>
+                )}
               </div>
 
-              <div className="product-content mt-3">
-                <h6>
-                  <Link to={`/shop/${product.id}`}>{product.name}</Link>
+              <div className="product-card-body p-3 text-center">
+                <div className="product-category small text-muted mb-1 text-uppercase">
+                  {product.category}
+                </div>
+                <h6 className="product-title mb-2">
+                  <Link to={`/shop/${product.id}`} className="text-dark text-decoration-none">
+                    {product.name}
+                  </Link>
                 </h6>
-                <Ratting />
-                <h6 className="mt-2">${product.price}</h6>
+                <div className="mb-2">
+                  <Ratting />
+                </div>
+                <div className="product-price fw-bold text-warning fs-5">
+                  {formatVND(Number(product.price))}
+                </div>
               </div>
             </div>
           </div>
         ) : (
           /* ================= LIST VIEW ================= */
           <div key={product.id} className="col-12 mb-4">
-            <div className="product-list-item d-flex gap-4 border p-3 rounded align-items-center">
-              <img
-                src={product.img}
-                alt={product.name}
-                style={{ width: "160px" }}
-              />
+            <div className="product-card-list d-flex flex-column flex-sm-row shadow-sm bg-white overflow-hidden">
+              <div className="product-list-thumb position-relative" style={{ minWidth: "220px" }}>
+                <img
+                  src={product.img}
+                  alt={product.name}
+                  className="product-img"
+                />
+                {product.price < 500000 && (
+                  <span className="product-badge bg-danger">Giảm giá</span>
+                )}
+              </div>
 
-              <div className="flex-grow-1">
-                <h5>
-                  <Link to={`/shop/${product.id}`}>{product.name}</Link>
-                </h5>
-
-                <Ratting />
-
-                <h6 className="text-warning mt-2">${product.price}</h6>
-
-                <div className="d-flex gap-2 mt-3">
-                  <Link to={`/shop/${product.id}`} className="btn btn-outline-warning btn-sm">
-                    View
+              <div className="p-4 d-flex flex-column justify-content-center flex-grow-1">
+                <div className="product-category small text-muted mb-1 text-uppercase">
+                  {product.category}
+                </div>
+                <h5 className="mb-2">
+                  <Link to={`/shop/${product.id}`} className="text-dark text-decoration-none">
+                    {product.name}
                   </Link>
-
-                  <button className="btn btn-outline-danger btn-sm">
-                    <i className="icofont-heart" />
-                  </button>
-
-                  <button
-                    className="btn btn-warning btn-sm text-white"
-                    onClick={() => addToCart(product)}
-                  >
-                    <i className="icofont-cart" /> Add to cart
-                  </button>
+                </h5>
+                <div className="mb-3">
+                  <Ratting />
+                </div>
+                <p className="text-muted small mb-3 d-none d-md-block">
+                  Sản phẩm chất lượng cao, thiết kế hiện đại phù hợp với phong cách trẻ trung, năng động.
+                </p>
+                <div className="d-flex align-items-center justify-content-between">
+                  <div className="product-price fw-bold text-warning fs-4">
+                    {formatVND(Number(product.price))}
+                  </div>
+                  <div className="d-flex gap-2">
+                    <button
+                      className="btn btn-warning text-white btn-sm px-3 rounded-pill fw-bold"
+                      onClick={() => handleQuickAdd(product)}
+                    >
+                      <i className="icofont-cart me-1"></i> Thêm hàng
+                    </button>
+                    <Link to={`/shop/${product.id}`} className="btn btn-outline-dark btn-sm rounded-pill px-3">
+                      Chi tiết
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -89,44 +141,127 @@ const ProductCards = ({ GridList, products }) => {
         )
       )}
 
-      {/* ================= INLINE CSS ================= */}
+      {/* ================= PREMIUM STYLES ================= */}
       <style>{`
-        .product-hover-actions {
+        .product-card {
+          border-radius: 16px;
+          transition: all 0.3s ease;
+          overflow: hidden;
+        }
+
+        .product-card:hover {
+          transform: translateY(-8px);
+          box-shadow: 0 15px 30px rgba(0,0,0,0.12) !important;
+        }
+
+        .product-card-thumb {
+          aspect-ratio: 1 / 1;
+          background: #f8f9fa;
+        }
+
+        .product-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .product-card:hover .product-img {
+          transform: scale(1.1);
+        }
+
+        .product-card-overlay {
           position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          gap: 12px;
+          inset: 0;
+          background: rgba(0,0,0,0.25);
+          display: flex;
+          align-items: center;
+          justify-content: center;
           opacity: 0;
-          pointer-events: none;
           transition: all 0.3s ease;
         }
 
-        .product-thumb:hover .product-hover-actions {
+        .product-card:hover .product-card-overlay {
           opacity: 1;
-          pointer-events: auto;
         }
 
-        .action-btn {
-          width: 38px;
-          height: 38px;
+        .action-buttons {
+          display: flex;
+          gap: 12px;
+          transform: translateY(20px);
+          transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .product-card:hover .action-buttons {
+          transform: translateY(0);
+        }
+
+        .btn-action {
+          width: 42px;
+          height: 42px;
           border-radius: 50%;
-          background: #ff6a00;
+          background: #fff;
+          color: #333;
           display: flex;
           align-items: center;
           justify-content: center;
           border: none;
-          transition: all 0.25s ease;
+          box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+          transition: all 0.2s ease;
+          text-decoration: none;
         }
 
-        .action-btn i {
+        .btn-action:hover {
+          background: #ff6a00;
           color: #fff !important;
-          font-size: 16px;
+          transform: scale(1.1);
         }
 
-        .action-btn:hover {
-          background: #e65c00;
-          transform: scale(1.1);
+        .btn-action i {
+          font-size: 18px;
+        }
+
+        .product-badge {
+          position: absolute;
+          top: 12px;
+          left: 12px;
+          padding: 4px 10px;
+          color: #fff;
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
+          border-radius: 4px;
+        }
+
+        .product-title {
+          font-size: 16px;
+          font-weight: 600;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          height: 40px;
+        }
+
+        /* List View Styles */
+        .product-card-list {
+          border-radius: 16px;
+          transition: all 0.3s ease;
+        }
+
+        .product-card-list:hover {
+          box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
+        }
+
+        .product-list-thumb {
+          aspect-ratio: 1 / 1;
+          height: 100%;
+        }
+
+        @media (max-width: 576px) {
+          .product-list-thumb {
+            width: 100%;
+          }
         }
       `}</style>
     </div>

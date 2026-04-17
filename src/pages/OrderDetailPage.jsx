@@ -3,6 +3,8 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../contexts/AuthProvider";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { db } from "../firebase/firebase.config";
+import { ROUTES } from "../app/router/paths.js";
+import { isAdminUser } from "../features/auth/utils/isAdminEmail.js";
 
 const OrderDetailPage = () => {
   const { id } = useParams();
@@ -84,6 +86,7 @@ const OrderDetailPage = () => {
 
   const receiverName =
     order.userEmail?.split("@")[0] || "Customer";
+  const isAdmin = isAdminUser(user);
 
   /* ================= UI ================= */
   return (
@@ -157,7 +160,7 @@ const OrderDetailPage = () => {
         </div>
 
         {/* ================= ADMIN CONTROLS ================= */}
-        {user?.email === "admin@gmail.com" && (
+        {isAdmin && (
           <div className="od-admin-controls">
             <button onClick={() => updateStatus("Processing")}>
               Set Processing
@@ -193,13 +196,13 @@ const OrderDetailPage = () => {
         {/* ================= ACTIONS ================= */}
         <div className="od-buttons">
           <Link
-            to={user?.email === "admin@gmail.com" ? "/admin/orders" : "/orders"}
+            to={isAdmin ? ROUTES.admin.orders : ROUTES.orders}
             className="od-btn yellow"
           >
             ← Back to Orders
           </Link>
 
-          <Link to="/shop" className="od-btn outline">
+          <Link to={ROUTES.shop} className="od-btn outline">
             Continue Shopping
           </Link>
         </div>

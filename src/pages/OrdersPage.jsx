@@ -79,7 +79,7 @@ const OrdersPage = () => {
     return (
       <div className="orders-wrapper center">
         <h2>Please log in to view your orders.</h2>
-        <Link to="/login" className="btn-primary mt-3">
+        <Link to="/login" className="thank-btn mt-3">
           Login
         </Link>
       </div>
@@ -102,7 +102,7 @@ const OrdersPage = () => {
       {orders.length === 0 ? (
         <div className="no-orders">
           <p>You haven’t placed any orders yet.</p>
-          <Link to="/shop" className="btn-primary">
+          <Link to="/shop" className="thank-btn">
             Start Shopping
           </Link>
         </div>

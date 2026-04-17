@@ -2,6 +2,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
+import { formatVND } from '../utils/currency';
+
 const Search = ({ products = [], GridList }) => {
   const [searchTerm, setSearchTerm] = React.useState('');
   const normalized = searchTerm.trim().toLowerCase();
@@ -18,7 +20,7 @@ const Search = ({ products = [], GridList }) => {
           type='text'
           name='search'
           id='search'
-          placeholder='Search...'
+          placeholder='Tìm kiếm...'
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
@@ -44,13 +46,13 @@ const Search = ({ products = [], GridList }) => {
                   </div>
                   <div>
                     <div className='fw-semibold'>{product.name}</div>
-                    {product.price !== undefined && <div className='text-muted small'>${product.price}</div>}
+                    {product.price !== undefined && <div className='text-muted small'>{formatVND(Number(product.price))}</div>}
                   </div>
                 </div>
               </Link>
             ))
           ) : (
-            <div className='p-2 text-muted'>No results found</div>
+            <div className='p-2 text-muted'>Không tìm thấy kết quả</div>
           )
         ) : null}
       </div>

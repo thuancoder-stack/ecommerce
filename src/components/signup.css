@@ -29,12 +29,12 @@
 }
 
 /* Input floating label */
-.input-box {
+.signup-card .input-box {
   position: relative;
   margin-bottom: 25px;
 }
 
-.input-box input {
+.signup-card .input-box input {
   width: 100%;
   padding: 12px 15px;
   background: transparent;
@@ -46,12 +46,12 @@
   font-size: 16px;
 }
 
-.input-box input:focus {
+.signup-card .input-box input:focus {
   border-color: #ff6f61;
   box-shadow: 0 0 10px rgba(255, 111, 97, 0.6);
 }
 
-.input-box label {
+.signup-card .input-box label {
   position: absolute;
   top: 50%;
   left: 14px;
@@ -62,15 +62,15 @@
   transition: 0.3s;
 }
 
-.input-box input:focus + label,
-.input-box input:valid + label {
+.signup-card .input-box input:focus + label,
+.signup-card .input-box input:valid + label {
   top: -8px;
   font-size: 12px;
   color: #ff6f61;
 }
 
 /* Error message */
-.error {
+.signup-card .error {
   color: #ff7b7b;
   font-size: 14px;
   margin-top: -10px;
@@ -98,40 +98,40 @@
 }
 
 /* Social login */
-.social-area {
+.signup-card .social-area {
   margin-top: 25px;
 }
 
-.social-area p {
+.signup-card .social-area p {
   margin-bottom: 10px;
   color: #ddd;
 }
 
-.social-icons {
+.signup-card .social-icons {
   display: flex;
   justify-content: center;
   gap: 18px;
 }
 
-.social-icons i {
+.signup-card .social-icons i {
   font-size: 26px;
   cursor: pointer;
   transition: 0.3s;
 }
 
-.social-icons i:hover {
+.signup-card .social-icons i:hover {
   transform: scale(1.2);
   color: #ff6f61;
 }
 
 /* Login link */
-.login-link {
+.signup-card .login-link {
   margin-top: 20px;
   font-size: 15px;
   color: #eee;
 }
 
-.login-link a {
+.signup-card .login-link a {
   color: #ff6f61;
   text-decoration: none;
   font-weight: bold;

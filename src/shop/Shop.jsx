@@ -11,8 +11,6 @@ import AIChat from "../components/AIChat";
 
 
 
-// JSON fallback
-import Data from "../products.json";
 
 // FIRESTORE
 import { collection, getDocs } from "firebase/firestore";
@@ -28,7 +26,7 @@ const Shop = () => {
   const [products, setProducts] = useState([]);
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState("Tất cả");
 
   const productsPerPage = 12;
 
@@ -45,16 +43,8 @@ const Shop = () => {
           }))
           .filter((p) => p.status !== "inactive");
 
-        const jsonProducts = Data.map((item) => ({
-          ...item,
-          source: "json",
-          status: "active",
-        }));
-
-        const merged = [...firestoreProducts, ...jsonProducts];
-
-        setAllProducts(merged);
-        setProducts(merged);
+        setAllProducts(firestoreProducts);
+        setProducts(firestoreProducts);
       } catch (err) {
         console.error(err);
       }
@@ -71,13 +61,13 @@ const Shop = () => {
   const paginate = (page) => setCurrentPage(page);
 
   /* ================= CATEGORY ================= */
-  const categories = ["All", ...new Set(allProducts.map((p) => p.category))];
+  const categories = ["Tất cả", ...new Set(allProducts.map((p) => p.category))];
 
   const filterItem = (cat) => {
     setSelectedCategory(cat);
     setCurrentPage(1);
 
-    if (cat === "All") {
+    if (cat === "Tất cả") {
       setProducts(allProducts);
     } else {
       setProducts(allProducts.filter((p) => p.category === cat));
@@ -86,7 +76,7 @@ const Shop = () => {
 
   return (
     <div>
-      <PageHeader title="Our Shop Page" curPage="Shop" />
+      <PageHeader title="Cửa Hàng Của Chúng Tôi" curPage="Cửa hàng" />
 
       <div className="shop-page padding-tb">
         <div className="container">
@@ -96,7 +86,7 @@ const Shop = () => {
             <div className="col-lg-8 col-12">
               <article>
                 <div className="shop-item d-flex justify-content-between">
-                  <p>Showing {products.length} products</p>
+                  <p>Hiển thị {products.length} sản phẩm</p>
 
                   <div
                     className={`product-view-mode ${

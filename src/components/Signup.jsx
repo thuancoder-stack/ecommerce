@@ -1,7 +1,11 @@
 import React, { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  updateProfile,
+} from "firebase/auth";
 import { AuthContext } from "../contexts/AuthProvider";
-import { useNavigate } from "react-router-dom";
-import { GoogleAuthProvider, signInWithPopup, updateProfile } from "firebase/auth";
 import { auth } from "../firebase/firebase.config";
 
 const Signup = () => {
@@ -15,10 +19,9 @@ const Signup = () => {
   const [confirmPass, setConfirmPass] = useState("");
   const [error, setError] = useState("");
 
-  const handleSignup = (e) => {
-    e.preventDefault();
+  const handleSignup = (event) => {
+    event.preventDefault();
 
-    // Kiểm tra dữ liệu
     if (!name || !email || !password || !confirmPass) {
       setError("Please fill all required fields.");
       return;
@@ -31,13 +34,11 @@ const Signup = () => {
 
     setError("");
 
-    // Tạo user Firebase
     createUser(email, password)
       .then((result) => {
-        // Cập nhật hồ sơ với full name
         updateProfile(result.user, {
           displayName: name,
-          photoURL: "" // sau này có avatar thì thêm
+          photoURL: "",
         }).then(() => {
           alert("Account Created Successfully!");
           navigate("/login");
@@ -46,7 +47,6 @@ const Signup = () => {
       .catch((err) => setError(err.message));
   };
 
-  // GOOGLE SIGNUP
   const handleGoogleSignup = () => {
     signInWithPopup(auth, googleProvider)
       .then(() => {
@@ -61,60 +61,58 @@ const Signup = () => {
         <h2 className="auth-title">Create Your Account</h2>
 
         <form onSubmit={handleSignup}>
-          {/* Full Name */}
           <div className="input-box">
-            <label>Full Name</label>
+            <label htmlFor="signup-name">Full Name</label>
             <input
+              id="signup-name"
               type="text"
               required
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(event) => setName(event.target.value)}
             />
           </div>
 
-          {/* Email */}
           <div className="input-box">
-            <label>Email Address</label>
+            <label htmlFor="signup-email">Email Address</label>
             <input
+              id="signup-email"
               type="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
             />
           </div>
 
-          {/* Password */}
           <div className="input-box">
-            <label>Password</label>
+            <label htmlFor="signup-password">Password</label>
             <input
+              id="signup-password"
               type="password"
               required
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(event) => setPassword(event.target.value)}
             />
           </div>
 
-          {/* Confirm Password */}
           <div className="input-box">
-            <label>Confirm Password</label>
+            <label htmlFor="signup-confirm-password">Confirm Password</label>
             <input
+              id="signup-confirm-password"
               type="password"
               required
               value={confirmPass}
-              onChange={(e) => setConfirmPass(e.target.value)}
+              onChange={(event) => setConfirmPass(event.target.value)}
             />
           </div>
 
           {error && <p className="error-text">{error}</p>}
 
-          {/* Create Account Button */}
           <button className="btn-primary" type="submit">
             Create Account
           </button>
         </form>
 
-        {/* GOOGLE SIGN UP BUTTON */}
-        <button className="btn-google" onClick={handleGoogleSignup}>
+        <button className="btn-google" type="button" onClick={handleGoogleSignup}>
           <img
             src="https://i.pinimg.com/736x/7e/c0/87/7ec08704497ed80cc25e5dd851f7d0a7.jpg"
             alt="google"
@@ -123,7 +121,7 @@ const Signup = () => {
         </button>
 
         <p className="auth-footer">
-          Already have an account? <a href="/login">Log in</a>
+          Already have an account? <Link to="/login">Log in</Link>
         </p>
       </div>
     </div>

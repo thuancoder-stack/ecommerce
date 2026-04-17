@@ -11,8 +11,8 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase/firebase.config";
 
-// 📦 JSON DATA (READ ONLY)
-import Data from "../products.json";
+// FORMAT
+import { formatVND } from "../utils/currency";
 
 const AdminProductsPage = () => {
   /* ================= STATE ================= */
@@ -27,7 +27,7 @@ const AdminProductsPage = () => {
   /* ================= LOAD PRODUCTS ================= */
   const loadProducts = async () => {
     try {
-      // 1️⃣ FIREBASE
+      // 1️⃣ FIREBASE ONLY
       const snap = await getDocs(collection(db, "products"));
       const firebaseProducts = snap.docs.map((d) => ({
         id: d.id,
@@ -36,16 +36,7 @@ const AdminProductsPage = () => {
         status: d.data().status || "active",
       }));
 
-      // 2️⃣ JSON (READ ONLY)
-      const jsonProducts = Data.map((p, index) => ({
-        ...p,
-        id: `json-${index}`,
-        source: "json",
-        status: "active",
-      }));
-
-      // 3️⃣ MERGE (Firebase lên trước)
-      setProducts([...firebaseProducts, ...jsonProducts]);
+      setProducts(firebaseProducts);
     } catch (err) {
       console.error("LOAD PRODUCTS ERROR:", err);
     } finally {
@@ -59,31 +50,20 @@ const AdminProductsPage = () => {
 
   /* ================= DELETE ================= */
   const handleDelete = async (product) => {
-    if (product.source === "json") {
-      alert("❌ JSON products are read-only");
-      return;
-    }
-
-    if (!window.confirm("Delete this product?")) return;
+    if (!window.confirm("Bạn có chắc chắn muốn xóa sản phẩm này?")) return;
 
     try {
       await deleteDoc(doc(db, "products", product.id));
       loadProducts();
     } catch (err) {
       console.error("DELETE ERROR:", err);
-      alert("Delete failed!");
+      alert("Xóa thất bại!");
     }
   };
 
   /* ================= TOGGLE ACTIVE / INACTIVE ================= */
   const toggleStatus = async (product) => {
-    if (product.source === "json") {
-      alert("❌ JSON products cannot be hidden");
-      return;
-    }
-
-    const newStatus =
-      product.status === "inactive" ? "active" : "inactive";
+    const newStatus = product.status === "inactive" ? "active" : "inactive";
 
     try {
       await updateDoc(doc(db, "products", product.id), {
@@ -92,7 +72,7 @@ const AdminProductsPage = () => {
       loadProducts();
     } catch (err) {
       console.error("TOGGLE STATUS ERROR:", err);
-      alert("Update status failed!");
+      alert("Cập nhật trạng thái thất bại!");
     }
   };
 
@@ -116,17 +96,17 @@ const AdminProductsPage = () => {
 
   /* ================= RENDER ================= */
   if (loading) {
-    return <h4 className="text-center mt-5">Loading products...</h4>;
+    return <h4 className="text-center mt-5">Đang tải sản phẩm...</h4>;
   }
 
   return (
     <div className="container-fluid">
       {/* ================= HEADER ================= */}
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h3 className="fw-bold">🛒 Products Management</h3>
+        <h3 className="fw-bold">🛒 Quản lý Sản Phẩm</h3>
 
         <Link to="/admin/products/add" className="btn btn-warning text-white">
-          + Add Product
+          + Thêm Sản Phẩm
         </Link>
       </div>
 
@@ -136,7 +116,7 @@ const AdminProductsPage = () => {
           <div className="col-md-4">
             <input
               className="form-control"
-              placeholder="🔍 Search product..."
+              placeholder="🔍 Tìm kiếm sản phẩm..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -148,9 +128,9 @@ const AdminProductsPage = () => {
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
             >
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="all">Tất cả trạng thái</option>
+              <option value="active">Đang bán</option>
+              <option value="inactive">Đã ẩn</option>
             </select>
           </div>
 
@@ -160,9 +140,9 @@ const AdminProductsPage = () => {
               value={sortPrice}
               onChange={(e) => setSortPrice(e.target.value)}
             >
-              <option value="">Sort by price</option>
-              <option value="asc">Price ↑</option>
-              <option value="desc">Price ↓</option>
+              <option value="">Sắp xếp theo giá</option>
+              <option value="asc">Giá ↑</option>
+              <option value="desc">Giá ↓</option>
             </select>
           </div>
         </div>
@@ -175,13 +155,12 @@ const AdminProductsPage = () => {
             <thead className="table-light">
               <tr>
                 <th>#</th>
-                <th>Image</th>
-                <th>Name</th>
-                <th>Price</th>
-                <th>Category</th>
-                <th>Status</th>
-                <th>Source</th>
-                <th className="text-end">Actions</th>
+                <th>Hình ảnh</th>
+                <th>Tên sản phẩm</th>
+                <th>Giá</th>
+                <th>Danh mục</th>
+                <th>Trạng thái</th>
+                <th className="text-end">Hành động</th>
               </tr>
             </thead>
 
@@ -227,7 +206,7 @@ const AdminProductsPage = () => {
 
                     <td className="fw-semibold">{p.name}</td>
 
-                    <td>${p.price}</td>
+                    <td>{formatVND(Number(p.price))}</td>
 
                     <td>{p.category}</td>
 
@@ -239,57 +218,37 @@ const AdminProductsPage = () => {
                             : "bg-success"
                         }`}
                       >
-                        {isInactive ? "Inactive" : "Active"}
-                      </span>
-                    </td>
-
-                    <td>
-                      <span
-                        className={`badge ${
-                          p.source === "firebase"
-                            ? "bg-success"
-                            : "bg-dark"
-                        }`}
-                      >
-                        {p.source.toUpperCase()}
+                        {isInactive ? "Đã ẩn" : "Đang bán"}
                       </span>
                     </td>
 
                     <td className="text-end">
-                      {p.source === "firebase" ? (
-                        <>
-                          {!isInactive && (
-                            <Link
-                              to={`/admin/products/edit/${p.id}`}
-                              className="btn btn-sm btn-warning me-2"
-                            >
-                              Edit
-                            </Link>
-                          )}
-
-                          <button
-                            className={`btn btn-sm me-2 ${
-                              isInactive
-                                ? "btn-success"
-                                : "btn-secondary"
-                            }`}
-                            onClick={() => toggleStatus(p)}
-                          >
-                            {isInactive ? "Show" : "Hide"}
-                          </button>
-
-                          <button
-                            onClick={() => handleDelete(p)}
-                            className="btn btn-sm btn-danger"
-                          >
-                            Delete
-                          </button>
-                        </>
-                      ) : (
-                        <span className="text-muted fst-italic">
-                          Read only
-                        </span>
+                      {!isInactive && (
+                        <Link
+                          to={`/admin/products/edit/${p.id}`}
+                          className="btn btn-sm btn-warning me-2"
+                        >
+                          Sửa
+                        </Link>
                       )}
+
+                      <button
+                        className={`btn btn-sm me-2 ${
+                          isInactive
+                            ? "btn-success"
+                            : "btn-secondary"
+                        }`}
+                        onClick={() => toggleStatus(p)}
+                      >
+                        {isInactive ? "Hiện" : "Ẩn"}
+                      </button>
+
+                      <button
+                        onClick={() => handleDelete(p)}
+                        className="btn btn-sm btn-danger"
+                      >
+                        Xóa
+                      </button>
                     </td>
                   </tr>
                 );

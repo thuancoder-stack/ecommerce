@@ -7,11 +7,14 @@ import {
   doc,
   query,
   orderBy,
+  deleteDoc
 } from "firebase/firestore";
 import { db } from "../firebase/firebase.config";
 import { Link, useNavigate } from "react-router-dom";
+import { ROUTES } from "../app/router/paths.js";
+import { isAdminUser } from "../features/auth/utils/isAdminEmail.js";
 
-const STATUSES = ["Processing", "Shipping", "Delivered"];
+const STATUSES = ["Processing", "Shipping", "Delivered", "Cancelled"];
 
 const AdminOrdersPage = () => {
   const { user } = useContext(AuthContext);
@@ -28,36 +31,34 @@ const AdminOrdersPage = () => {
   useEffect(() => {
     if (!user) return;
 
-    if (user.email !== "admin@gmail.com") {
-      alert("⛔ You do not have permission!");
-      navigate("/");
+    if (!isAdminUser(user)) {
+      alert("⛔ Bạn không có quyền truy cập trang này!");
+      navigate(ROUTES.home);
     }
   }, [user, navigate]);
 
   /* ================= LOAD ORDERS ================= */
+  const fetchOrders = async () => {
+    try {
+      const q = query(
+        collection(db, "orders"),
+        orderBy("date", "desc")
+      );
+      const snap = await getDocs(q);
+      const list = snap.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+      }));
+      setOrders(list);
+    } catch (err) {
+      console.error("LOAD ORDERS ERROR:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    if (!user) return;
-
-    const fetchOrders = async () => {
-      try {
-        const q = query(
-          collection(db, "orders"),
-          orderBy("date", "desc")
-        );
-        const snap = await getDocs(q);
-        const list = snap.docs.map((d) => ({
-          id: d.id,
-          ...d.data(),
-        }));
-        setOrders(list);
-      } catch (err) {
-        console.error("LOAD ORDERS ERROR:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchOrders();
+    if (user) fetchOrders();
   }, [user]);
 
   /* ================= UPDATE STATUS ================= */
@@ -89,8 +90,28 @@ const AdminOrdersPage = () => {
         )
       );
     } catch (err) {
-      alert("Update failed!");
+      alert("Cập nhật trạng thái thất bại!");
       console.error(err);
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  /* ================= DELETE ORDER ================= */
+  const deleteOrder = async (id) => {
+    if (!window.confirm("❗ Bạn có chắc chắn muốn XÓA vĩnh viễn đơn hàng này không?")) {
+      return;
+    }
+
+    try {
+      setUpdatingId(id);
+      await deleteDoc(doc(db, "orders", id));
+      
+      setOrders((prev) => prev.filter((o) => o.id !== id));
+      alert("✅ Đã xóa đơn hàng thành công!");
+    } catch (err) {
+      alert("❌ Xóa thất bại: " + (err.code || err.message));
+      console.error("DELETE ERROR:", err);
     } finally {
       setUpdatingId(null);
     }
@@ -109,11 +130,11 @@ const AdminOrdersPage = () => {
       );
     });
 
-  /* ================= UI ================= */
   if (loading) {
     return (
       <div className="container py-5 text-center">
-        <h5>Loading orders...</h5>
+        <div className="spinner-border text-warning" role="status"></div>
+        <h5 className="mt-3">Đang tải danh sách đơn hàng...</h5>
       </div>
     );
   }
@@ -123,7 +144,7 @@ const AdminOrdersPage = () => {
       {/* HEADER */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h3 className="fw-bold mb-0">
-          📦 Orders Management
+          📦 Quản Lý Đơn Hàng
         </h3>
       </div>
 
@@ -131,8 +152,8 @@ const AdminOrdersPage = () => {
       <div className="row mb-3">
         <div className="col-md-4 mb-2">
           <input
-            className="form-control"
-            placeholder="🔍 Search by email or order ID"
+            className="form-control shadow-sm"
+            placeholder="🔍 Tìm theo email hoặc mã đơn hàng"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -142,40 +163,43 @@ const AdminOrdersPage = () => {
           {["All", ...STATUSES].map((f) => (
             <button
               key={f}
-              className={`btn btn-sm me-2 ${
+              className={`btn btn-sm me-2 shadow-sm ${
                 filter === f
                   ? "btn-warning text-white"
                   : "btn-outline-warning"
               }`}
               onClick={() => setFilter(f)}
             >
-              {f}
+              {f === "All" ? "Tất cả" : 
+               f === "Processing" ? "Đang xử lý" :
+               f === "Shipping" ? "Đang giao" :
+               f === "Delivered" ? "Đã giao" : "Đã hủy"}
             </button>
           ))}
         </div>
       </div>
 
       {/* TABLE */}
-      <div className="card shadow-sm">
+      <div className="card shadow border-0 overflow-hidden">
         <div className="table-responsive">
           <table className="table table-hover align-middle mb-0">
             <thead className="table-light">
               <tr>
                 <th>#</th>
-                <th>Order</th>
-                <th>User</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th>Date</th>
-                <th className="text-end">Actions</th>
+                <th>Đơn hàng</th>
+                <th>Người mua</th>
+                <th>Tổng cộng</th>
+                <th>Trạng thái</th>
+                <th>Ngày đặt</th>
+                <th className="text-end">Hành động</th>
               </tr>
             </thead>
 
             <tbody>
               {filteredOrders.length === 0 && (
                 <tr>
-                  <td colSpan="7" className="text-center py-4">
-                    No orders found
+                  <td colSpan="7" className="text-center py-4 text-muted">
+                    Không tìm thấy đơn hàng nào.
                   </td>
                 </tr>
               )}
@@ -185,52 +209,72 @@ const AdminOrdersPage = () => {
                   <td>{index + 1}</td>
 
                   <td>
-                    <Link to={`/orders/${order.id}`}>
+                    <Link to={`/admin/orders/${order.id}`} className="text-decoration-none fw-bold">
                       #{order.id.slice(0, 6)}
                     </Link>
                   </td>
 
-                  <td>{order.userEmail || order.userId}</td>
+                  <td>
+                    <div className="small fw-bold">{order.userName || "Khách"}</div>
+                    <div className="text-muted small">{order.userEmail || order.userId}</div>
+                  </td>
 
-                  <td>${order.total}</td>
+                  <td className="fw-bold text-dark">${order.total}</td>
 
                   <td>
                     <span
-                      className={`badge ${
+                      className={`badge rounded-pill ${
                         order.status === "Delivered"
                           ? "bg-success"
+                          : order.status === "Cancelled"
+                          ? "bg-danger"
                           : order.status === "Shipping"
-                          ? "bg-info"
-                          : "bg-warning"
+                          ? "bg-info text-dark"
+                          : "bg-warning text-dark"
                       }`}
                     >
-                      {order.status}
+                      {order.status === "Processing" ? "Đang xử lý" : 
+                       order.status === "Shipping" ? "Đang giao" : 
+                       order.status === "Delivered" ? "Đã giao" : "Đã hủy"}
                     </span>
                   </td>
 
-                  <td>{order.date}</td>
+                  <td className="small">{order.date}</td>
 
                   <td className="text-end">
-                    {STATUSES.map((s) => (
+                    <div className="btn-group">
+                      {order.status !== "Delivered" && order.status !== "Cancelled" && (
+                        <>
+                          <button
+                            className="btn btn-sm btn-outline-primary"
+                            disabled={updatingId === order.id}
+                            onClick={() => updateStatus(order, order.status === "Processing" ? "Shipping" : "Delivered")}
+                          >
+                            {order.status === "Processing" ? "Giao hàng" : "Hoàn tất"}
+                          </button>
+                          
+                          <button
+                            className="btn btn-sm btn-outline-secondary"
+                            disabled={updatingId === order.id}
+                            onClick={() => updateStatus(order, "Cancelled")}
+                          >
+                            Hủy
+                          </button>
+                        </>
+                      )}
+
                       <button
-                        key={s}
-                        className="btn btn-sm btn-outline-primary me-1"
-                        disabled={
-                          updatingId === order.id ||
-                          order.status === s ||
-                          (order.status === "Delivered" &&
-                            s !== "Delivered")
-                        }
-                        onClick={() =>
-                          updateStatus(order, s)
-                        }
+                        className="btn btn-sm btn-outline-danger ms-1"
+                        disabled={updatingId === order.id}
+                        onClick={() => deleteOrder(order.id)}
                       >
-                        {updatingId === order.id &&
-                        order.status !== s
-                          ? "Updating..."
-                          : s}
+                        {updatingId === order.id ? (
+                          <span className="spinner-border spinner-border-sm"></span>
+                        ) : (
+                          <i className="icofont-trash"></i>
+                        )}
                       </button>
-                    ))}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -240,24 +284,19 @@ const AdminOrdersPage = () => {
       </div>
 
       {/* TIMELINE INFO */}
-      <div className="mt-4">
-        <h5>🕒 Status Timeline</h5>
-        <ul className="list-group">
-          {filteredOrders.map((o) => (
-            <li
-              key={o.id}
-              className="list-group-item"
-            >
-              <strong>
-                Order #{o.id.slice(0, 6)}:
-              </strong>{" "}
-              Processing:{" "}
-              {o.statusTimeline?.processing || "—"} | Shipping:{" "}
-              {o.statusTimeline?.shipping || "—"} | Delivered:{" "}
-              {o.statusTimeline?.delivered || "—"}
-            </li>
+      <div className="mt-4 card p-3 shadow-sm border-0">
+        <h5 className="fw-bold mb-3"><i className="icofont-history"></i> Lịch sử trạng thái (Gần đây)</h5>
+        <div className="small">
+          {filteredOrders.slice(0, 5).map((o) => (
+            <div key={o.id} className="mb-2 p-2 border-bottom">
+              <strong>#{o.id.slice(0, 6)}:</strong> 
+              <span className="ms-2">Xác nhận: {o.statusTimeline?.processing || "—"}</span>
+              <span className="ms-2">| Giao: {o.statusTimeline?.shipping || "—"}</span>
+              <span className="ms-2">| Hoàn tất: {o.statusTimeline?.delivered || "—"}</span>
+              <span className="ms-2 text-danger">| Hủy: {o.statusTimeline?.cancelled || "—"}</span>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
     </div>
   );

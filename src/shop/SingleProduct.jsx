@@ -1,27 +1,61 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import { Swiper, SwiperSlide } from "swiper/react"
 import "swiper/css"
 import { Autoplay, Navigation } from "swiper/modules"
-import productsData from "../products.json"
 import ProductDisplay from './ProductDisplay'
 import Review from './Review'
 import PopularPost from './PopularPost'
 import Tags from './Tags'
+
+// FIRESTORE
+import { doc, getDoc } from 'firebase/firestore'
+import { db } from '../firebase/firebase.config'
+
 const SingleProduct = () => {
   const { id } = useParams()
-  const products = productsData || []
+  const [product, setProduct] = useState(null)
+  const [loading, setLoading] = useState(true)
 
-  // find product FIRST (before using it)
-  const product = products.find(p => String(p.id) === String(id) || p.id === Number(id))
-  
+  useEffect(() => {
+    const fetchFromFirestore = async () => {
+      try {
+        const docRef = doc(db, "products", id);
+        const docSnap = await getDoc(docRef);
+        
+        if (docSnap.exists()) {
+          setProduct({ id: docSnap.id, ...docSnap.data() });
+        } else {
+          setProduct(null);
+        }
+      } catch (err) {
+        console.error("Lỗi lấy sản phẩm từ Firestore:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFromFirestore();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="text-center py-5">
+        <div className="spinner-border text-warning" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+        <p className="mt-3">Đang tải thông tin sản phẩm...</p>
+      </div>
+    );
+  }
+
   // only filter if product exists
   const result = product ? [product] : []
 
   return (
     <div>
-      <PageHeader title={'OUR SHOP SINGLE'} curPage="Shop / Single Product" />
+      <PageHeader title={'CHI TIẾT SẢN PHẨM'} curPage="Cửa hàng / Chi tiết" />
       <div className="shop-single padding-tb aside-bg">
         <div className="container">
           <div className="row justify-content-center">
@@ -78,14 +112,15 @@ const SingleProduct = () => {
                           {
                             result.map(item => <ProductDisplay key={item.id} item={item} />)
                           }
-
                         </div>
                       </div>
                     </div>                   
                   </div>
                 </div>
-                 <div className="review">
-                  <Review/>
+                
+                <div className="review">
+                  {/* Passing product to Review for real description */}
+                  <Review product={product} />
                 </div>
               </article>
             </div>
@@ -101,7 +136,7 @@ const SingleProduct = () => {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default SingleProduct
+export default SingleProduct;

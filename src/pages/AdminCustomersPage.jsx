@@ -3,10 +3,11 @@ import { AuthContext } from "../contexts/AuthProvider";
 import { collection, getDocs, updateDoc, doc } from "firebase/firestore";
 import { db } from "../firebase/firebase.config";
 import { useNavigate } from "react-router-dom";
+import { ROUTES } from "../app/router/paths.js";
+import { isAdminUser } from "../features/auth/utils/isAdminEmail.js";
 
 /* ================= CONFIG ================= */
 const ITEMS_PER_PAGE = 8;
-const ADMIN_EMAIL = "admin@gmail.com";
 const FILTERS = ["All", "Active", "Blocked"];
 
 /* ================= FORMAT DATE ================= */
@@ -32,15 +33,15 @@ export default function AdminCustomersPage() {
   /* ===== ADMIN CHECK ===== */
   useEffect(() => {
     if (loading) return;
-    if (!user || user.email !== ADMIN_EMAIL) {
+    if (!user || !isAdminUser(user)) {
       alert("⛔ Admin only");
-      navigate("/");
+      navigate(ROUTES.home);
     }
   }, [user, loading, navigate]);
 
   /* ===== LOAD USERS ===== */
   useEffect(() => {
-    if (!user || user.email !== ADMIN_EMAIL) return;
+    if (!user || !isAdminUser(user)) return;
 
     const loadUsers = async () => {
       try {
@@ -81,7 +82,7 @@ export default function AdminCustomersPage() {
 
   /* ===== BLOCK / UNBLOCK ===== */
   const toggleBlockUser = async (u) => {
-    if (u.email === ADMIN_EMAIL) {
+    if (isAdminUser({ email: u.email })) {
       alert("❌ Không thể block admin");
       return;
     }

@@ -25,7 +25,7 @@
 /* -------------------------------
    TITLE
 --------------------------------*/
-.auth-title {
+.auth-card .auth-title {
   font-size: 26px;
   font-weight: 700;
   margin-bottom: 25px;
@@ -35,19 +35,19 @@
 /* -------------------------------
    INPUT GROUP
 --------------------------------*/
-.input-box {
+.auth-card .input-box {
   text-align: left;
   margin-bottom: 20px;
 }
 
-.input-box label {
+.auth-card .input-box label {
   display: block;
   font-size: 14px;
   color: #444;
   margin-bottom: 6px;
 }
 
-.input-box input {
+.auth-card .input-box input {
   width: 100%;
   padding: 12px 14px;
   border-radius: 10px;
@@ -57,7 +57,7 @@
   transition: 0.25s ease;
 }
 
-.input-box input:focus {
+.auth-card .input-box input:focus {
   border-color: #fed700;
   box-shadow: 0 0 6px rgba(254, 215, 0, 0.4);
 }
@@ -65,7 +65,7 @@
 /* -------------------------------
    ERROR TEXT
 --------------------------------*/
-.error-text {
+.auth-card .error-text {
   color: #e63946;
   font-size: 14px;
   margin-top: -10px;
@@ -75,7 +75,7 @@
 /* -------------------------------
    BUTTON CHÍNH (TONE VÀNG)
 --------------------------------*/
-.btn-primary {
+.auth-card .btn-primary {
   width: 100%;
   padding: 12px 0;
   background: #fed700;
@@ -88,14 +88,14 @@
   color: #000;
 }
 
-.btn-primary:hover {
+.auth-card .btn-primary:hover {
   background: #e5c100;
 }
 
 /* -------------------------------
    GOOGLE LOGIN BUTTON
 --------------------------------*/
-.btn-google {
+.auth-card .btn-google {
   width: 100%;
   margin-top: 15px;
   background: #fff;
@@ -113,60 +113,60 @@
   transition: 0.25s;
 }
 
-.btn-google img {
+.auth-card .btn-google img {
   width: 20px;
 }
 
-.btn-google:hover {
+.auth-card .btn-google:hover {
   background: #f7f7f7;
 }
 
 /* -------------------------------
    FOOTER LINK
 --------------------------------*/
-.auth-footer {
+.auth-card .auth-footer {
   margin-top: 18px;
   font-size: 15px;
   color: #333;
 }
 
-.auth-footer a {
+.auth-card .auth-footer a {
   color: #f2c200;
   text-decoration: none;
   font-weight: 600;
 }
 
-.auth-footer a:hover {
+.auth-card .auth-footer a:hover {
   text-decoration: underline;
 }
 
 /* -------------------------------
    SOCIAL ICON AREA (SIGNUP)
 --------------------------------*/
-.social-area {
+.auth-card .social-area {
   margin-top: 20px;
 }
 
-.social-area p {
+.auth-card .social-area p {
   font-size: 15px;
   color: #555;
 }
 
-.social-icons {
+.auth-card .social-icons {
   margin-top: 10px;
   display: flex;
   justify-content: center;
   gap: 18px;
 }
 
-.social-icons i {
+.auth-card .social-icons i {
   font-size: 26px;
   cursor: pointer;
   color: #555;
   transition: 0.25s;
 }
 
-.social-icons i:hover {
+.auth-card .social-icons i:hover {
   transform: scale(1.15);
   color: #fed700;
 }

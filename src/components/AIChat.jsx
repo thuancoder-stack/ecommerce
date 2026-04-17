@@ -15,13 +15,13 @@ const nowTime = () =>
 const buildHello = (displayName) => ({
   role: "ai",
   text:
-    `Hi ${displayName} — I’m your shopping assistant.\n\n` +
-    `Ask me things like:\n` +
-    `• “Best sellers this week”\n` +
-    `• “Recommend under $500”\n` +
-    `• “A gift for a friend who likes streetwear”\n` +
-    `• “Show me something similar to Nike Air”\n\n` +
-    `I’ll always show prices in USD.`,
+    `Chào ${displayName} — Tôi là trợ lý mua sắm AI của bạn.\n\n` +
+    `Bạn có thể hỏi tôi những câu như:\n` +
+    `• “Sản phẩm nào bán chạy nhất tuần này?”\n` +
+    `• “Gợi ý cho tôi các mẫu dưới $500”\n` +
+    `• “Tìm quà tặng cho người thích phong cách streetwear”\n` +
+    `• “Các mẫu giày tương tự Nike Air”\n\n` +
+    `Tôi sẽ hiển thị giá theo đơn vị USD.`,
   ts: nowTime(),
 });
 
@@ -30,7 +30,7 @@ const safeJson = async (res) => {
   try {
     return JSON.parse(text);
   } catch {
-    return { text: "Sorry — I received an invalid response from the server." };
+    return { text: "Xin lỗi — Tôi nhận được phản hồi không hợp lệ từ máy chủ." };
   }
 };
 
@@ -39,11 +39,11 @@ const AIChat = ({ products = [] }) => {
   const { user } = useContext(AuthContext);
 
   const displayName =
-    user?.displayName || user?.email?.split("@")[0] || "there";
+    user?.displayName || user?.email?.split("@")[0] || "bạn";
 
   const storageKey = useMemo(() => {
     const id = user?.uid || user?.email || "guest";
-    return `ai_chat_history_v1:${id}`;
+    return `ai_chat_history_v3:${id}`; // Force clear old English catch
   }, [user?.uid, user?.email]);
 
   const [open, setOpen] = useState(false);
@@ -113,14 +113,14 @@ const AIChat = ({ products = [] }) => {
     append(userMsg);
 
     // typing indicator
-    const typingId = crypto.randomUUID?.() || String(Date.now());
+    const typingId = "msg_" + Math.random().toString(36).substr(2, 9);
     append({ role: "ai", text: "", ts: nowTime(), typing: true, id: typingId });
 
     const payload = {
       message: text,
-      currency: "USD",
+      currency: "VND",
       // only send minimal product info to AI
-      products: products.map((p) => ({
+      products: products.slice(0, 50).map((p) => ({
         id: String(p.id),
         name: p.name,
         price: Number(p.price),
@@ -148,7 +148,7 @@ const AIChat = ({ products = [] }) => {
           m.id === typingId
             ? {
                 role: "ai",
-                text: data.text || "I’m here — what would you like to shop for?",
+                text: data.text || "Tôi đã nhận được thông tin, hãy cho tôi biết bạn đang tìm mẫu sản phẩm nào để tôi tư vấn tốt nhất nhé! ✨",
                 ts: nowTime(),
                 products: Array.isArray(data.products) ? data.products : [],
               }
@@ -161,11 +161,11 @@ const AIChat = ({ products = [] }) => {
       append({
         role: "ai",
         text:
-          "I couldn’t reach the AI server. Please check that it’s running on the correct port, then try again.",
+          "Tôi không thể kết nối với máy chủ AI. Vui lòng kiểm tra xem server AI đã được bật chưa và thử lại nhé.",
         ts: nowTime(),
         error: true,
       });
-      setError("Cannot connect to AI server.");
+      setError("Không thể kết nối máy chủ AI.");
     } finally {
       setSending(false);
     }
@@ -190,10 +190,10 @@ const AIChat = ({ products = [] }) => {
   };
 
   const quick = [
-    { label: "Best sellers", text: "Show best sellers this week." },
-    { label: "Under $500", text: "Recommend products under $500." },
-    { label: "Gift ideas", text: "Suggest 5 gift ideas under $200." },
-    { label: "Deals", text: "Any promotions or best value picks?" },
+    { label: "Bán chạy nhất", text: "Những sản phẩm nào bán chạy nhất tuần này?" },
+    { label: "Dưới $500", text: "Gợi ý các sản phẩm có giá dưới $500." },
+    { label: "Ý tưởng quà tặng", text: "Gợi ý 5 món quà dưới $200." },
+    { label: "Khuyến mãi", text: "Có chương trình khuyến mãi hay sản phẩm nào bán tốt không?" },
   ];
 
   return (
@@ -201,32 +201,32 @@ const AIChat = ({ products = [] }) => {
       <button
         className="ai-fab"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Open AI chat"
-        title="AI Assistant"
+        aria-label="Mở chat AI"
+        title="Trợ lý AI VIP"
       >
         <span className="ai-fab-dot" />
-        <span className="ai-fab-icon">✨</span>
+        <span className="ai-fab-icon"><i className="icofont-ui-messaging"></i></span>
       </button>
 
       {open && (
         <div className="ai-panel" role="dialog" aria-label="AI Assistant Chat">
           <div className="ai-header">
             <div className="ai-title">
-              <div className="ai-avatar">AI</div>
+              <div className="ai-avatar"><i className="icofont-magic"></i></div>
               <div>
-                <div className="ai-name">Shopping Assistant</div>
+                <div className="ai-name">Trợ Lý Premium</div>
                 <div className="ai-sub">
-                  {sending ? "Typing…" : "Online"} • USD pricing
+                  {sending ? "Đang xử lý..." : "Sẵn sàng phục vụ"}
                 </div>
               </div>
             </div>
 
             <div className="ai-actions">
-              <button className="ai-btn ghost" onClick={clearChat} title="Clear">
-                Clear
+              <button className="ai-btn text-btn ghost" onClick={clearChat} title="Mở đoạn chat mới">
+                Làm mới
               </button>
-              <button className="ai-btn" onClick={() => setOpen(false)} title="Close">
-                ✕
+              <button className="ai-btn" onClick={() => setOpen(false)} title="Đóng">
+                <i className="icofont-close-line"></i>
               </button>
             </div>
           </div>
@@ -265,7 +265,7 @@ const AIChat = ({ products = [] }) => {
                             className="ai-btn"
                             onClick={() => onAddToCart(p)}
                           >
-                            Add
+                            Thêm
                           </button>
                         </div>
                       ))}
@@ -294,17 +294,17 @@ const AIChat = ({ products = [] }) => {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder='Ask: "recommend sneakers under $150"'
+              placeholder='Hỏi: "Tìm giày sneaker dưới $150"'
               onKeyDown={(e) => {
                 if (e.key === "Enter") sendMessage();
               }}
             />
             <button
-              className="ai-btn"
+              className="ai-send-btn"
               onClick={() => sendMessage()}
               disabled={sending || !input.trim()}
             >
-              {sending ? "…" : "Send"}
+              {sending ? <i className="icofont-spinner-alt-3 ai-rotate"></i> : <i className="icofont-paper-plane"></i>}
             </button>
           </div>
 
